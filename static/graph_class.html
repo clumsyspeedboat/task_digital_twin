@@ -1,0 +1,134 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 600px;
+                 background-color: #ffffff;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": "#e5e5e5", "id": "Thing", "label": "Thing", "shape": "ellipse"}, {"color": "#e5e5e5", "id": "rdf:Property", "label": "rdf:Property", "shape": "ellipse"}, {"color": "#e5e5e5", "id": "rdfs:Class", "label": "rdfs:Class", "shape": "ellipse"}, {"color": "#ccffcc", "id": "voc:Measurement", "label": "voc:Measurement", "shape": "ellipse"}, {"color": "#e7d7ff", "id": "voc:MeasurementBag", "label": "voc:MeasurementBag", "shape": "ellipse"}, {"color": "#ffdddd", "id": "voc:MetricType", "label": "voc:MetricType", "shape": "ellipse"}, {"color": "#ffcc00", "id": "voc:Run", "label": "voc:Run", "shape": "ellipse"}, {"color": "#add8e6", "id": "voc:Scenario", "label": "voc:Scenario", "shape": "ellipse"}, {"color": "#ff9999", "id": "voc:Sensor", "label": "voc:Sensor", "shape": "ellipse"}, {"color": "#66ccff", "id": "voc:Vehicle", "label": "voc:Vehicle", "shape": "ellipse"}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "rdfs:Class", "label": "rdf:type", "to": "Thing"}, {"arrows": "to", "from": "voc:MeasurementBag", "label": "rdf:_2", "to": "voc:Measurement"}, {"arrows": "to", "from": "voc:MeasurementBag", "label": "rdf:_1", "to": "voc:Measurement"}, {"arrows": "to", "from": "voc:Scenario", "label": "rdf:type", "to": "rdfs:Class"}, {"arrows": "to", "from": "voc:MeasurementBag", "label": "rdf:type", "to": "rdfs:Class"}, {"arrows": "to", "from": "voc:Measurement", "label": "rdf:type", "to": "rdfs:Class"}, {"arrows": "to", "from": "voc:Run", "label": "voc:ofVehicle", "to": "voc:Vehicle"}, {"arrows": "to", "from": "rdf:Property", "label": "rdf:type", "to": "Thing"}, {"arrows": "to", "from": "voc:Run", "label": "voc:hasMeasurement", "to": "voc:Measurement"}, {"arrows": "to", "from": "voc:Vehicle", "label": "rdf:type", "to": "rdfs:Class"}, {"arrows": "to", "from": "voc:Sensor", "label": "rdf:type", "to": "rdfs:Class"}, {"arrows": "to", "from": "voc:MetricType", "label": "rdf:type", "to": "rdfs:Class"}, {"arrows": "to", "from": "voc:Measurement", "label": "voc:ofType", "to": "voc:MetricType"}, {"arrows": "to", "from": "voc:Run", "label": "rdf:type", "to": "rdfs:Class"}, {"arrows": "to", "from": "voc:Run", "label": "voc:executes", "to": "voc:Scenario"}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {"nodes": {"shape": "ellipse", "font": {"face": "SegoeUI", "size": 16}, "borderWidth": 1}, "edges": {"arrows": {"to": {"enabled": true, "scaleFactor": 0.8}}, "font": {"size": 12, "face": "SegoeUI", "align": "middle"}, "smooth": {"enabled": true, "type": "dynamic"}}, "physics": {"stabilization": {"enabled": true}}};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    
+<div id="rdf-meta" style="position: fixed; top: 10px; right: 10px; z-index: 9;background: rgba(255,255,255,0.96); border: 1px solid #ddd; border-radius: 8px;padding: 8px 10px; font: 13px/1.3 Segoe UI, Arial, sans-serif; white-space: pre-wrap;max-width: 40vw; box-shadow: 0 1px 4px rgba(0,0,0,.08);">xml:base = https://twin.example.com/resource/
+xmlns:rdf = http://www.w3.org/1999/02/22-rdf-syntax-ns#
+xmlns:rdfs = http://www.w3.org/2000/01/rdf-schema#
+xmlns:xsd = http://www.w3.org/2001/XMLSchema#
+xmlns:voc = https://twin.example.com/vocab#</div>
+<script>window.addEventListener('load',function(){try{if(window.network){network.once('stabilizationIterationsDone',function(){network.setOptions({physics:false});try{network.stopSimulation();}catch(e){}});}}catch(e){}});</script>
+</body>
+</html>

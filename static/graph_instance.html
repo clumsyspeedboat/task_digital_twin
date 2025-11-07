@@ -1,0 +1,134 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 600px;
+                 background-color: #ffffff;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": "#ffcc00", "id": "https://twin.example.com/resource/#RUN_SLUG", "label": "res:RUN_SLUG", "shape": "ellipse", "title": "https://twin.example.com/resource/#RUN_SLUG"}, {"color": {"background": "#fffbe6", "border": "#e6c200"}, "font": {"face": "Consolas", "size": 14}, "id": "literal:Demo Run", "label": "\"Demo Run\"", "shape": "box", "title": "Demo Run"}, {"color": "#eeeeee", "id": "https://twin.example.com/vocab#sensorType", "label": "voc:sensorType", "shape": "ellipse", "title": "https://twin.example.com/vocab#sensorType"}, {"color": "#eeeeee", "id": "http://www.w3.org/1999/02/22-rdf-syntax-ns#Property", "label": "rdf:Property", "shape": "ellipse", "title": "http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"}, {"color": "#e7d7ff", "id": "https://twin.example.com/resource/#measurements-bag", "label": "res:measurements-bag", "shape": "ellipse", "title": "https://twin.example.com/resource/#measurements-bag"}, {"color": "#eeeeee", "id": "https://twin.example.com/vocab#MeasurementBag", "label": "voc:MeasurementBag", "shape": "ellipse", "title": "https://twin.example.com/vocab#MeasurementBag"}, {"color": "#add8e6", "id": "https://twin.example.com/resource/#scenario-wetA", "label": "res:scenario-wetA", "shape": "ellipse", "title": "https://twin.example.com/resource/#scenario-wetA"}, {"color": {"background": "#fffbe6", "border": "#e6c200"}, "font": {"face": "Consolas", "size": 14}, "id": "literal:rain", "label": "\"rain\"", "shape": "box", "title": "rain"}, {"color": "#eeeeee", "id": "https://twin.example.com/vocab#Scenario", "label": "voc:Scenario", "shape": "ellipse", "title": "https://twin.example.com/vocab#Scenario"}, {"color": "#eeeeee", "id": "http://www.w3.org/2000/01/rdf-schema#Class", "label": "rdfs:Class", "shape": "ellipse", "title": "http://www.w3.org/2000/01/rdf-schema#Class"}, {"color": "#eeeeee", "id": "https://twin.example.com/vocab#MetricType", "label": "voc:MetricType", "shape": "ellipse", "title": "https://twin.example.com/vocab#MetricType"}, {"color": "#eeeeee", "id": "https://twin.example.com/vocab#startTime", "label": "voc:startTime", "shape": "ellipse", "title": "https://twin.example.com/vocab#startTime"}, {"color": "#eeeeee", "id": "https://twin.example.com/vocab#ofVehicle", "label": "voc:ofVehicle", "shape": "ellipse", "title": "https://twin.example.com/vocab#ofVehicle"}, {"color": "#ffdddd", "id": "https://twin.example.com/resource/#metric-lap_time", "label": "res:metric-lap_time", "shape": "ellipse", "title": "https://twin.example.com/resource/#metric-lap_time"}, {"color": "#66ccff", "id": "https://twin.example.com/resource/#vehicle-alpha", "label": "res:vehicle-alpha", "shape": "ellipse", "title": "https://twin.example.com/resource/#vehicle-alpha"}, {"color": {"background": "#fffbe6", "border": "#e6c200"}, "font": {"face": "Consolas", "size": 14}, "id": "literal:Alpha", "label": "\"Alpha\"", "shape": "box", "title": "Alpha"}, {"color": "#ccffcc", "id": "https://twin.example.com/resource/#meas-lat", "label": "res:meas-lat", "shape": "ellipse", "title": "https://twin.example.com/resource/#meas-lat"}, {"color": "#eeeeee", "id": "https://twin.example.com/vocab#endTime", "label": "voc:endTime", "shape": "ellipse", "title": "https://twin.example.com/vocab#endTime"}, {"color": {"background": "#fffbe6", "border": "#e6c200"}, "font": {"face": "Consolas", "size": 14}, "id": "literal:ms", "label": "\"ms\"", "shape": "box", "title": "ms"}, {"color": "#ccffcc", "id": "https://twin.example.com/resource/#meas-lap", "label": "res:meas-lap", "shape": "ellipse", "title": "https://twin.example.com/resource/#meas-lap"}, {"color": "#eeeeee", "id": "https://twin.example.com/vocab#ofType", "label": "voc:ofType", "shape": "ellipse", "title": "https://twin.example.com/vocab#ofType"}, {"color": "#ff9999", "id": "https://twin.example.com/resource/#SENSOR_SLUG", "label": "res:SENSOR_SLUG", "shape": "ellipse", "title": "https://twin.example.com/resource/#SENSOR_SLUG"}, {"color": {"background": "#fffbe6", "border": "#e6c200"}, "font": {"face": "Consolas", "size": 14}, "id": "literal:front", "label": "\"front\"", "shape": "box", "title": "front"}, {"color": "#eeeeee", "id": "https://twin.example.com/vocab#code", "label": "voc:code", "shape": "ellipse", "title": "https://twin.example.com/vocab#code"}, {"color": "#eeeeee", "id": "https://twin.example.com/vocab#value", "label": "voc:value", "shape": "ellipse", "title": "https://twin.example.com/vocab#value"}, {"color": {"background": "#fffbe6", "border": "#e6c200"}, "font": {"face": "Consolas", "size": 14}, "id": "literal:2025-10-17T09:12:00+00:00^^xsd:dateTime", "label": "\"2025-10-17 09:12:00+00:00\"\nxsd:dateTime", "shape": "box", "title": "2025-10-17T09:12:00+00:00"}, {"color": "#eeeeee", "id": "https://twin.example.com/vocab#Run", "label": "voc:Run", "shape": "ellipse", "title": "https://twin.example.com/vocab#Run"}, {"color": "#eeeeee", "id": "https://twin.example.com/vocab#Measurement", "label": "voc:Measurement", "shape": "ellipse", "title": "https://twin.example.com/vocab#Measurement"}, {"color": {"background": "#fffbe6", "border": "#e6c200"}, "font": {"face": "Consolas", "size": 14}, "id": "literal:Wet Loop A", "label": "\"Wet Loop A\"", "shape": "box", "title": "Wet Loop A"}, {"color": {"background": "#fffbe6", "border": "#e6c200"}, "font": {"face": "Consolas", "size": 14}, "id": "literal:LAT_P95_VALUE^^xsd:decimal", "label": "\"None\"\nxsd:decimal", "shape": "box", "title": "LAT_P95_VALUE"}, {"color": {"background": "#fffbe6", "border": "#e6c200"}, "font": {"face": "Consolas", "size": 14}, "id": "literal:s", "label": "\"s\"", "shape": "box", "title": "s"}, {"color": "#eeeeee", "id": "https://twin.example.com/vocab#executes", "label": "voc:executes", "shape": "ellipse", "title": "https://twin.example.com/vocab#executes"}, {"color": "#eeeeee", "id": "https://twin.example.com/vocab#mount", "label": "voc:mount", "shape": "ellipse", "title": "https://twin.example.com/vocab#mount"}, {"color": "#eeeeee", "id": "https://twin.example.com/vocab#weather", "label": "voc:weather", "shape": "ellipse", "title": "https://twin.example.com/vocab#weather"}, {"color": "#ffdddd", "id": "https://twin.example.com/resource/#metric-planning_latency_p95", "label": "res:metric-planning_latency_p95", "shape": "ellipse", "title": "https://twin.example.com/resource/#metric-planning_latency_p95"}, {"color": {"background": "#fffbe6", "border": "#e6c200"}, "font": {"face": "Consolas", "size": 14}, "id": "literal:planning_latency_p95", "label": "\"planning_latency_p95\"", "shape": "box", "title": "planning_latency_p95"}, {"color": {"background": "#fffbe6", "border": "#e6c200"}, "font": {"face": "Consolas", "size": 14}, "id": "literal:camera", "label": "\"camera\"", "shape": "box", "title": "camera"}, {"color": "#eeeeee", "id": "https://twin.example.com/vocab#Vehicle", "label": "voc:Vehicle", "shape": "ellipse", "title": "https://twin.example.com/vocab#Vehicle"}, {"color": {"background": "#fffbe6", "border": "#e6c200"}, "font": {"face": "Consolas", "size": 14}, "id": "literal:Front Camera", "label": "\"Front Camera\"", "shape": "box", "title": "Front Camera"}, {"color": "#eeeeee", "id": "https://twin.example.com/vocab#hasMeasurement", "label": "voc:hasMeasurement", "shape": "ellipse", "title": "https://twin.example.com/vocab#hasMeasurement"}, {"color": {"background": "#fffbe6", "border": "#e6c200"}, "font": {"face": "Consolas", "size": 14}, "id": "literal:2025-10-17T09:17:30+00:00^^xsd:dateTime", "label": "\"2025-10-17 09:17:30+00:00\"\nxsd:dateTime", "shape": "box", "title": "2025-10-17T09:17:30+00:00"}, {"color": "#eeeeee", "id": "https://twin.example.com/vocab#observedBy", "label": "voc:observedBy", "shape": "ellipse", "title": "https://twin.example.com/vocab#observedBy"}, {"color": "#eeeeee", "id": "https://twin.example.com/vocab#Sensor", "label": "voc:Sensor", "shape": "ellipse", "title": "https://twin.example.com/vocab#Sensor"}, {"color": {"background": "#fffbe6", "border": "#e6c200"}, "font": {"face": "Consolas", "size": 14}, "id": "literal:lap_time", "label": "\"lap_time\"", "shape": "box", "title": "lap_time"}, {"color": {"background": "#fffbe6", "border": "#e6c200"}, "font": {"face": "Consolas", "size": 14}, "id": "literal:LAP_TIME_VALUE^^xsd:decimal", "label": "\"None\"\nxsd:decimal", "shape": "box", "title": "LAP_TIME_VALUE"}, {"color": "#eeeeee", "id": "https://twin.example.com/vocab#unit", "label": "voc:unit", "shape": "ellipse", "title": "https://twin.example.com/vocab#unit"}, {"color": "#eeeeee", "id": "https://twin.example.com/vocab#name", "label": "voc:name", "shape": "ellipse", "title": "https://twin.example.com/vocab#name"}, {"color": {"background": "#fffbe6", "border": "#e6c200"}, "font": {"face": "Consolas", "size": 14}, "id": "literal:All Measurements", "label": "\"All Measurements\"", "shape": "box", "title": "All Measurements"}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "https://twin.example.com/resource/#RUN_SLUG", "label": "rdfs:label", "to": "literal:Demo Run"}, {"arrows": "to", "from": "https://twin.example.com/vocab#sensorType", "label": "rdf:type", "to": "http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"}, {"arrows": "to", "from": "https://twin.example.com/resource/#measurements-bag", "label": "rdf:type", "to": "https://twin.example.com/vocab#MeasurementBag"}, {"arrows": "to", "from": "https://twin.example.com/resource/#scenario-wetA", "label": "voc:weather", "to": "literal:rain"}, {"arrows": "to", "from": "https://twin.example.com/vocab#Scenario", "label": "rdf:type", "to": "http://www.w3.org/2000/01/rdf-schema#Class"}, {"arrows": "to", "from": "https://twin.example.com/vocab#MetricType", "label": "rdf:type", "to": "http://www.w3.org/2000/01/rdf-schema#Class"}, {"arrows": "to", "from": "https://twin.example.com/vocab#startTime", "label": "rdf:type", "to": "http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"}, {"arrows": "to", "from": "https://twin.example.com/vocab#ofVehicle", "label": "rdf:type", "to": "http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"}, {"arrows": "to", "from": "https://twin.example.com/resource/#metric-lap_time", "label": "rdf:type", "to": "https://twin.example.com/vocab#MetricType"}, {"arrows": "to", "from": "https://twin.example.com/resource/#vehicle-alpha", "label": "voc:name", "to": "literal:Alpha"}, {"arrows": "to", "from": "https://twin.example.com/resource/#RUN_SLUG", "label": "voc:hasMeasurement", "to": "https://twin.example.com/resource/#meas-lat"}, {"arrows": "to", "from": "https://twin.example.com/resource/#RUN_SLUG", "label": "voc:executes", "to": "https://twin.example.com/resource/#scenario-wetA"}, {"arrows": "to", "from": "https://twin.example.com/vocab#endTime", "label": "rdf:type", "to": "http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"}, {"arrows": "to", "from": "https://twin.example.com/resource/#meas-lat", "label": "voc:unit", "to": "literal:ms"}, {"arrows": "to", "from": "https://twin.example.com/resource/#measurements-bag", "label": "rdf:_2", "to": "https://twin.example.com/resource/#meas-lap"}, {"arrows": "to", "from": "https://twin.example.com/vocab#ofType", "label": "rdf:type", "to": "http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"}, {"arrows": "to", "from": "https://twin.example.com/resource/#SENSOR_SLUG", "label": "voc:mount", "to": "literal:front"}, {"arrows": "to", "from": "https://twin.example.com/vocab#code", "label": "rdf:type", "to": "http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"}, {"arrows": "to", "from": "https://twin.example.com/vocab#value", "label": "rdf:type", "to": "http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"}, {"arrows": "to", "from": "https://twin.example.com/resource/#RUN_SLUG", "label": "voc:startTime", "to": "literal:2025-10-17T09:12:00+00:00^^xsd:dateTime"}, {"arrows": "to", "from": "https://twin.example.com/resource/#RUN_SLUG", "label": "rdf:type", "to": "https://twin.example.com/vocab#Run"}, {"arrows": "to", "from": "https://twin.example.com/resource/#meas-lat", "label": "rdf:type", "to": "https://twin.example.com/vocab#Measurement"}, {"arrows": "to", "from": "https://twin.example.com/resource/#scenario-wetA", "label": "voc:name", "to": "literal:Wet Loop A"}, {"arrows": "to", "from": "https://twin.example.com/resource/#meas-lap", "label": "rdf:type", "to": "https://twin.example.com/vocab#Measurement"}, {"arrows": "to", "from": "https://twin.example.com/resource/#meas-lat", "label": "voc:value", "to": "literal:LAT_P95_VALUE^^xsd:decimal"}, {"arrows": "to", "from": "https://twin.example.com/resource/#meas-lap", "label": "voc:unit", "to": "literal:s"}, {"arrows": "to", "from": "https://twin.example.com/vocab#MeasurementBag", "label": "rdf:type", "to": "http://www.w3.org/2000/01/rdf-schema#Class"}, {"arrows": "to", "from": "https://twin.example.com/vocab#executes", "label": "rdf:type", "to": "http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"}, {"arrows": "to", "from": "https://twin.example.com/vocab#mount", "label": "rdf:type", "to": "http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"}, {"arrows": "to", "from": "https://twin.example.com/vocab#weather", "label": "rdf:type", "to": "http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"}, {"arrows": "to", "from": "https://twin.example.com/resource/#metric-planning_latency_p95", "label": "voc:code", "to": "literal:planning_latency_p95"}, {"arrows": "to", "from": "https://twin.example.com/resource/#SENSOR_SLUG", "label": "voc:sensorType", "to": "literal:camera"}, {"arrows": "to", "from": "https://twin.example.com/resource/#vehicle-alpha", "label": "rdf:type", "to": "https://twin.example.com/vocab#Vehicle"}, {"arrows": "to", "from": "https://twin.example.com/resource/#metric-planning_latency_p95", "label": "rdf:type", "to": "https://twin.example.com/vocab#MetricType"}, {"arrows": "to", "from": "https://twin.example.com/resource/#SENSOR_SLUG", "label": "rdfs:label", "to": "literal:Front Camera"}, {"arrows": "to", "from": "https://twin.example.com/resource/#RUN_SLUG", "label": "voc:ofVehicle", "to": "https://twin.example.com/resource/#vehicle-alpha"}, {"arrows": "to", "from": "https://twin.example.com/vocab#hasMeasurement", "label": "rdf:type", "to": "http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"}, {"arrows": "to", "from": "https://twin.example.com/resource/#measurements-bag", "label": "rdf:_1", "to": "https://twin.example.com/resource/#meas-lat"}, {"arrows": "to", "from": "https://twin.example.com/resource/#meas-lat", "label": "voc:ofType", "to": "https://twin.example.com/resource/#metric-planning_latency_p95"}, {"arrows": "to", "from": "https://twin.example.com/resource/#RUN_SLUG", "label": "voc:endTime", "to": "literal:2025-10-17T09:17:30+00:00^^xsd:dateTime"}, {"arrows": "to", "from": "https://twin.example.com/vocab#Run", "label": "rdf:type", "to": "http://www.w3.org/2000/01/rdf-schema#Class"}, {"arrows": "to", "from": "https://twin.example.com/vocab#Vehicle", "label": "rdf:type", "to": "http://www.w3.org/2000/01/rdf-schema#Class"}, {"arrows": "to", "from": "https://twin.example.com/vocab#observedBy", "label": "rdf:type", "to": "http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"}, {"arrows": "to", "from": "https://twin.example.com/resource/#SENSOR_SLUG", "label": "rdf:type", "to": "https://twin.example.com/vocab#Sensor"}, {"arrows": "to", "from": "https://twin.example.com/resource/#meas-lap", "label": "rdfs:label", "to": "literal:lap_time"}, {"arrows": "to", "from": "https://twin.example.com/resource/#RUN_SLUG", "label": "voc:hasMeasurement", "to": "https://twin.example.com/resource/#meas-lap"}, {"arrows": "to", "from": "https://twin.example.com/resource/#meas-lap", "label": "voc:ofType", "to": "https://twin.example.com/resource/#metric-lap_time"}, {"arrows": "to", "from": "https://twin.example.com/resource/#meas-lap", "label": "voc:value", "to": "literal:LAP_TIME_VALUE^^xsd:decimal"}, {"arrows": "to", "from": "https://twin.example.com/vocab#Sensor", "label": "rdf:type", "to": "http://www.w3.org/2000/01/rdf-schema#Class"}, {"arrows": "to", "from": "https://twin.example.com/vocab#unit", "label": "rdf:type", "to": "http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"}, {"arrows": "to", "from": "https://twin.example.com/resource/#meas-lat", "label": "rdfs:label", "to": "literal:planning_latency_p95"}, {"arrows": "to", "from": "https://twin.example.com/resource/#scenario-wetA", "label": "rdf:type", "to": "https://twin.example.com/vocab#Scenario"}, {"arrows": "to", "from": "https://twin.example.com/vocab#name", "label": "rdf:type", "to": "http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"}, {"arrows": "to", "from": "https://twin.example.com/resource/#metric-lap_time", "label": "voc:code", "to": "literal:lap_time"}, {"arrows": "to", "from": "https://twin.example.com/vocab#Measurement", "label": "rdf:type", "to": "http://www.w3.org/2000/01/rdf-schema#Class"}, {"arrows": "to", "from": "https://twin.example.com/resource/#measurements-bag", "label": "rdfs:label", "to": "literal:All Measurements"}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {"nodes": {"shape": "ellipse", "font": {"face": "SegoeUI", "size": 16}, "borderWidth": 1}, "edges": {"arrows": {"to": {"enabled": true, "scaleFactor": 0.8}}, "smooth": {"enabled": true, "type": "dynamic"}, "font": {"size": 12, "align": "middle", "face": "SegoeUI"}}, "physics": {"stabilization": {"enabled": true}}};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    
+<div id="rdf-meta" style="position: fixed; top: 10px; right: 10px; z-index: 9;background: rgba(255,255,255,0.96); border: 1px solid #ddd; border-radius: 8px;padding: 8px 10px; font: 13px/1.3 Segoe UI, Arial, sans-serif; white-space: pre-wrap;max-width: 40vw; box-shadow: 0 1px 4px rgba(0,0,0,.08);">xml:base = https://twin.example.com/resource/
+xmlns:rdf = http://www.w3.org/1999/02/22-rdf-syntax-ns#
+xmlns:rdfs = http://www.w3.org/2000/01/rdf-schema#
+xmlns:xsd = http://www.w3.org/2001/XMLSchema#
+xmlns:voc = https://twin.example.com/vocab#</div>
+<script>window.addEventListener('load',function(){try{if(window.network){network.once('stabilizationIterationsDone',function(){network.setOptions({physics:false});try{network.stopSimulation();}catch(e){}});}}catch(e){}});</script>
+</body>
+</html>

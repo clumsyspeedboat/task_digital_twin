@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Digital Twin · Minimal RDF/XML for class
+  ✅ Edit exactly these:
+     1) RUN_SLUG   (e.g., run-R42)
+     2) SENSOR_SLUG (e.g., cam-front)
+     3) LAT_P95_VALUE and LAP_TIME_VALUE (numbers)
+  🧩 Puzzle:
+     4) UNCOMMENT the voc:observedBy line under meas-lat and ensure it matches #SENSOR_SLUG
+     5) Add/Create a blank node
+
+  We use rdf:ID + xml:base so URIs resolve to:
+    https://twin.example.com/resource/#run-R42  etc.
+-->
+<rdf:RDF
+    xml:base="https://twin.example.com/resource/"
+    xmlns:rdf ="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:xsd ="http://www.w3.org/2001/XMLSchema#"
+    xmlns:voc ="https://twin.example.com/vocab#">
+
+  <!-- ==== Run (EDIT: RUN_SLUG) ==== -->
+  <rdf:Description rdf:ID="RUN_SLUG">
+    <rdf:type rdf:resource="https://twin.example.com/vocab#Run"/>
+    <voc:startTime rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2025-10-17T09:12:00Z</voc:startTime>
+    <voc:endTime   rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2025-10-17T09:17:30Z</voc:endTime>
+    <voc:ofVehicle rdf:resource="#vehicle-alpha"/>
+    <voc:executes  rdf:resource="#scenario-wetA"/>
+    <voc:hasMeasurement rdf:resource="#meas-lat"/>
+    <voc:hasMeasurement rdf:resource="#meas-lap"/>
+    <rdfs:label>Demo Run</rdfs:label>
+  </rdf:Description>
+
+  <!-- ==== Sensor (EDIT: SENSOR_SLUG) ==== -->
+  <rdf:Description rdf:ID="SENSOR_SLUG">
+    <rdf:type rdf:resource="https://twin.example.com/vocab#Sensor"/>
+    <voc:sensorType>camera</voc:sensorType>
+    <voc:mount>front</voc:mount>
+    <rdfs:label>Front Camera</rdfs:label>
+  </rdf:Description>
+
+  <!-- ==== Measurement: planning latency p95 (EDIT: LAT_P95_VALUE; UNCOMMENT observedBy line) ==== -->
+  <rdf:Description rdf:ID="meas-lat">
+    <rdf:type rdf:resource="https://twin.example.com/vocab#Measurement"/>
+    <voc:ofType rdf:resource="#metric-planning_latency_p95"/>
+    <!-- 🧩 UNCOMMENT and ensure it matches your sensor ID (SENSOR_SLUG) -->
+    <!-- <voc:observedBy rdf:resource="#SENSOR_SLUG"/> -->
+    <voc:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">LAT_P95_VALUE</voc:value>
+    <voc:unit>ms</voc:unit>
+    <rdfs:label>planning_latency_p95</rdfs:label>
+  </rdf:Description>
+
+  <!-- ==== Measurement: lap time (EDIT: LAP_TIME_VALUE) ==== -->
+  <rdf:Description rdf:ID="meas-lap">
+    <rdf:type rdf:resource="https://twin.example.com/vocab#Measurement"/>
+    <voc:ofType rdf:resource="#metric-lap_time"/>
+    <voc:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">LAP_TIME_VALUE</voc:value>
+    <voc:unit>s</voc:unit>
+    <rdfs:label>lap_time</rdfs:label>
+  </rdf:Description>
+
+  <!-- ==== Container: group the measurements (rdf:Bag) ==== -->
+  <rdf:Description rdf:ID="measurements-bag">
+    <rdf:type rdf:resource="https://twin.example.com/vocab#MeasurementBag"/>
+    <rdfs:label>All Measurements</rdfs:label>
+    <rdf:_1 rdf:resource="#meas-lat"/>
+    <rdf:_2 rdf:resource="#meas-lap"/>
+  </rdf:Description>
+
+  <!-- ==== Dictionary instances (do not edit) ==== -->
+  <rdf:Description rdf:ID="vehicle-alpha">
+    <rdf:type rdf:resource="https://twin.example.com/vocab#Vehicle"/>
+    <voc:name>Alpha</voc:name>
+  </rdf:Description>
+
+  <rdf:Description rdf:ID="scenario-wetA">
+    <rdf:type rdf:resource="https://twin.example.com/vocab#Scenario"/>
+    <voc:name>Wet Loop A</voc:name>
+    <voc:weather>rain</voc:weather>
+  </rdf:Description>
+
+  <rdf:Description rdf:ID="metric-planning_latency_p95">
+    <rdf:type rdf:resource="https://twin.example.com/vocab#MetricType"/>
+    <voc:code>planning_latency_p95</voc:code>
+  </rdf:Description>
+
+  <rdf:Description rdf:ID="metric-lap_time">
+    <rdf:type rdf:resource="https://twin.example.com/vocab#MetricType"/>
+    <voc:code>lap_time</voc:code>
+  </rdf:Description>
+
+  <!-- ==== Minimal schema markers so classes/properties render nicely (do not edit) ==== -->
+  <rdf:Description rdf:about="https://twin.example.com/vocab#Run"><rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/></rdf:Description>
+  <rdf:Description rdf:about="https://twin.example.com/vocab#Vehicle"><rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/></rdf:Description>
+  <rdf:Description rdf:about="https://twin.example.com/vocab#Sensor"><rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/></rdf:Description>
+  <rdf:Description rdf:about="https://twin.example.com/vocab#Scenario"><rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/></rdf:Description>
+  <rdf:Description rdf:about="https://twin.example.com/vocab#Measurement"><rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/></rdf:Description>
+  <rdf:Description rdf:about="https://twin.example.com/vocab#MetricType"><rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/></rdf:Description>
+  <rdf:Description rdf:about="https://twin.example.com/vocab#MeasurementBag"><rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/></rdf:Description>
+
+  <rdf:Description rdf:about="https://twin.example.com/vocab#startTime"><rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/></rdf:Description>
+  <rdf:Description rdf:about="https://twin.example.com/vocab#endTime"><rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/></rdf:Description>
+  <rdf:Description rdf:about="https://twin.example.com/vocab#ofVehicle"><rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/></rdf:Description>
+  <rdf:Description rdf:about="https://twin.example.com/vocab#executes"><rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/></rdf:Description>
+  <rdf:Description rdf:about="https://twin.example.com/vocab#hasMeasurement"><rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/></rdf:Description>
+  <rdf:Description rdf:about="https://twin.example.com/vocab#observedBy"><rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/></rdf:Description>
+  <rdf:Description rdf:about="https://twin.example.com/vocab#ofType"><rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/></rdf:Description>
+  <rdf:Description rdf:about="https://twin.example.com/vocab#value"><rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/></rdf:Description>
+  <rdf:Description rdf:about="https://twin.example.com/vocab#unit"><rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/></rdf:Description>
+  <rdf:Description rdf:about="https://twin.example.com/vocab#sensorType"><rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/></rdf:Description>
+  <rdf:Description rdf:about="https://twin.example.com/vocab#mount"><rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/></rdf:Description>
+  <rdf:Description rdf:about="https://twin.example.com/vocab#name"><rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/></rdf:Description>
+  <rdf:Description rdf:about="https://twin.example.com/vocab#weather"><rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/></rdf:Description>
+  <rdf:Description rdf:about="https://twin.example.com/vocab#code"><rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/></rdf:Description>
+
+</rdf:RDF>

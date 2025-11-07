@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>RDF Visualizer — Digital Twin</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 18px; }
+    .box { border: 1px solid #ddd; border-radius: 8px; padding: 12px; background: #fafafa; }
+    .muted { color: #666; font-size: 13px; }
+    .errors { background: #fffbe6; border:1px solid #e6c200; padding:10px; border-radius:6px; }
+    iframe { width: 100%; height: 720px; border: 1px solid #ddd; border-radius: 8px; }
+    code { background: #f6f6f6; padding: 2px 4px; border-radius: 4px; }
+    label { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>RDF Visualizer — Digital Twin</h1>
+  <p class="muted">Edit <code>data.xml</code> (3 fills + 1 uncomment). Save, then reload this page.</p>
+
+  {% if errors and errors|length %}
+    <div class="errors"><b>Checks / Warnings:</b>
+      <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+    </div>
+  {% else %}
+    <p class="muted">✅ Basic checks passed.</p>
+  {% endif %}
+
+  <p>Triples loaded: <b>{{ triple_count }}</b></p>
+
+  <div class="box">
+    <div><b>Measurements (id · metric · value · unit · sensor)</b></div>
+    <pre>{{ table_measurements }}</pre>
+  </div>
+
+  <h3 style="margin-top:18px;">Graphs</h3>
+  <div class="box" style="background:#fff;">
+    <label><input type="radio" name="view" value="inst" checked onclick="toggle('inst')"> Instance graph</label>
+    <label style="margin-left:12px;"><input type="radio" name="view" value="cls" onclick="toggle('cls')"> Class / schema graph</label>
+    <div style="margin-top:10px"></div>
+    <iframe id="inst" src="{{ url_for('static', filename='graph_instance.html') }}?cache={{ cache }}"></iframe>
+    <iframe id="cls"  src="{{ url_for('static', filename='graph_class.html') }}?cache={{ cache }}" style="display:none;"></iframe>
+  </div>
+
+  <script>
+    function toggle(view) {
+      document.getElementById('inst').style.display = (view === 'inst') ? '' : 'none';
+      document.getElementById('cls').style.display  = (view === 'cls') ? '' : 'none';
+    }
+  </script>
+</body>
+</html>
